@@ -1,8 +1,3 @@
-
-юсдт солана сео креатор <usdtsolanaseokreator@gmail.com>
-17:29 (0 минут назад)
-кому: мне
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -24,7 +19,7 @@ scroll-behavior: smooth;
 
 body {
 background: #f8f8f6;
-color: #242529;
+color: #25272d;
 font-family: Arial, Helvetica, sans-serif;
 overflow-x: hidden;
 }
@@ -33,6 +28,8 @@ a {
 text-decoration: none;
 color: inherit;
 }
+
+/* Верхнее меню */
 
 header {
 display: flex;
@@ -44,7 +41,7 @@ border-bottom: 1px solid #dedede;
 
 .logo {
 font-family: Georgia, serif;
-font-size: 45px;
+font-size: 46px;
 font-weight: bold;
 font-style: italic;
 letter-spacing: -3px;
@@ -52,11 +49,12 @@ letter-spacing: -3px;
 
 nav {
 display: flex;
+align-items: center;
 gap: 35px;
-font-size: 16px;
 }
 
 nav a {
+font-size: 16px;
 transition: 0.3s;
 }
 
@@ -68,11 +66,11 @@ color: #164bff;
 
 .hero {
 position: relative;
-min-height: 90vh;
+min-height: calc(100svh - 95px);
+padding: 60px 5%;
 display: flex;
 flex-direction: column;
-justify-content: space-between;
-padding: 5% 5%;
+justify-content: center;
 overflow: hidden;
 }
 
@@ -81,133 +79,172 @@ display: flex;
 align-items: center;
 gap: 10px;
 font-size: 17px;
+margin-bottom: 45px;
 }
 
 .dot {
 width: 10px;
 height: 10px;
-border-radius: 50%;
 background: #164bff;
+border-radius: 50%;
 animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
+0%, 100% {
+opacity: 1;
+}
+
 50% {
-opacity: 0.35;
+opacity: 0.3;
 }
 }
 
 h1 {
-position: absolute;
-top: 43%;
-left: 4%;
-transform: translateY(-50%);
-font-size: 19vw;
+font-size: 18vw;
 font-weight: 700;
 letter-spacing: -0.085em;
-line-height: 1;
+line-height: 0.95;
+margin-left: -1vw;
+margin-bottom: 55px;
+position: relative;
+z-index: 1;
 user-select: none;
 }
 
+/* Описание */
+
+.description {
+position: relative;
+z-index: 3;
+width: 46%;
+max-width: 650px;
+}
+
+.description p {
+font-size: clamp(19px, 1.8vw, 35px);
+line-height: 1.35;
+letter-spacing: -0.7px;
+margin-bottom: 28px;
+}
+
+.button {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 30px;
+background: #164bff;
+color: white;
+padding: 17px 26px;
+border-radius: 50px;
+font-size: 17px;
+transition: 0.3s;
+width: fit-content;
+}
+
+.button:hover {
+background: #1038bf;
+transform: translateY(-4px);
+box-shadow: 0 10px 30px #164bff35;
+}
+
+/* Трёхмерная модель */
+
 #model {
 position: absolute;
-width: min(52vw, 85vh);
-height: auto;
-right: 1%;
-top: 44%;
+top: 45%;
+right: 0;
 transform: translateY(-50%);
+width: 49vw;
+height: 49vw;
+z-index: 2;
 cursor: grab;
 touch-action: none;
-z-index: 2;
 }
 
 #model:active {
 cursor: grabbing;
 }
 
-.description {
-position: relative;
-z-index: 3;
-width: fit-content;
-}
-
-.description p {
-font-size: clamp(26px, 2.8vw, 55px);
-line-height: 1.1;
-letter-spacing: -1.5px;
-margin-bottom: 25px;
-}
-
-.button {
-display: inline-flex;
-align-items: center;
-gap: 30px;
-padding: 17px 26px;
-background: #164bff;
-color: white;
-border-radius: 50px;
-font-size: 17px;
-transition: 0.3s;
-}
-
-.button:hover {
-background: #1036bc;
-transform: translateY(-4px);
+#model canvas {
+display: block;
+width: 100%;
+height: 100%;
 }
 
 .hint {
 position: absolute;
-bottom: 8%;
 right: 5%;
+bottom: 6%;
+font-size: 14px;
+color: #777;
+z-index: 4;
 display: flex;
 align-items: center;
 gap: 12px;
-color: #666;
-font-size: 14px;
-z-index: 4;
 }
 
 #pause {
-width: 38px;
-height: 38px;
 border: 1px solid #bbb;
-background: transparent;
 border-radius: 50%;
+background: transparent;
+height: 38px;
+width: 38px;
 cursor: pointer;
 font-size: 15px;
+transition: 0.3s;
 }
 
 #pause:hover {
+color: #164bff;
 border-color: #164bff;
+}
+
+/* Обо мне */
+
+.about {
+border-top: 1px solid #ddd;
+padding: 100px 5%;
+}
+
+.about h2,
+.services h2 {
+font-size: clamp(55px, 7vw, 130px);
+font-weight: 500;
+letter-spacing: -0.065em;
+margin-bottom: 45px;
+}
+
+.about p {
+max-width: 900px;
+font-size: clamp(23px, 2.5vw, 46px);
+line-height: 1.3;
+letter-spacing: -1px;
+}
+
+.blue {
 color: #164bff;
 }
 
 /* Услуги */
 
 .services {
-padding: 90px 5%;
 border-top: 1px solid #ddd;
-}
-
-.services h2 {
-font-size: clamp(55px, 8vw, 140px);
-font-weight: 500;
-letter-spacing: -0.065em;
-margin-bottom: 60px;
+padding: 90px 5%;
 }
 
 .service {
 display: grid;
 grid-template-columns: 10% 45% 45%;
 align-items: center;
-padding: 40px 0;
 border-top: 1px solid #d5d5d5;
-transition: 0.35s;
+padding: 40px 0;
+transition: 0.3s;
 }
 
 .service:hover {
-padding-left: 15px;
 color: #164bff;
+padding-left: 12px;
 }
 
 .number {
@@ -216,15 +253,15 @@ font-size: 16px;
 }
 
 .service h3 {
-font-size: clamp(25px, 2.6vw, 50px);
 font-weight: 500;
+font-size: clamp(24px, 2.5vw, 48px);
 letter-spacing: -1px;
 }
 
 .service p {
-font-size: 18px;
-line-height: 1.5;
 color: #666;
+line-height: 1.5;
+font-size: 18px;
 max-width: 500px;
 }
 
@@ -236,7 +273,7 @@ border-top: 1px solid #ddd;
 }
 
 footer h2 {
-font-size: clamp(45px, 7vw, 120px);
+font-size: clamp(42px, 7vw, 120px);
 font-weight: 500;
 letter-spacing: -0.06em;
 margin-bottom: 30px;
@@ -244,24 +281,42 @@ margin-bottom: 30px;
 
 .telegram {
 color: #164bff;
-font-size: clamp(32px, 5vw, 85px);
+font-size: clamp(30px, 5vw, 90px);
 letter-spacing: -0.05em;
 transition: 0.3s;
 }
 
 .telegram:hover {
-color: #242529;
+color: #25272d;
 }
 
 .bottom {
 display: flex;
 justify-content: space-between;
 margin-top: 90px;
-color: #777;
 font-size: 14px;
+color: #777;
 }
 
-/* Телефоны */
+/* Плавное появление */
+
+.reveal {
+animation: appear 0.9s ease both;
+}
+
+@keyframes appear {
+from {
+opacity: 0;
+transform: translateY(25px);
+}
+
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+/* Адаптация под телефон */
 
 @media (max-width: 850px) {
 
@@ -269,58 +324,69 @@ header {
 padding: 15px 5%;
 }
 
+.logo {
+font-size: 38px;
+}
+
 nav {
-gap: 18px;
-font-size: 14px;
+gap: 16px;
+}
+
+nav a {
+font-size: 13px;
 }
 
 .hero {
+padding: 40px 5% 55px;
 min-height: auto;
-padding: 35px 5% 50px;
+}
+
+.status {
+margin-bottom: 40px;
+font-size: 15px;
 }
 
 h1 {
-position: relative;
-transform: none;
-left: -2%;
-top: auto;
 font-size: 27vw;
-margin-top: 45px;
+margin-left: -1.5vw;
+margin-bottom: 0;
 }
 
 #model {
 position: relative;
-width: min(90vw, 450px);
+transform: none;
 top: auto;
 right: auto;
-transform: none;
-margin: -8vw auto 0;
-order: 2;
+width: min(90vw, 500px);
+height: min(90vw, 500px);
+margin: -5vw auto 0;
 }
 
 .hint {
 position: relative;
-bottom: auto;
 right: auto;
+bottom: auto;
 justify-content: center;
-margin: 10px 0 35px;
+margin: 5px 0 35px;
 font-size: 13px;
-order: 3;
 }
 
 .description {
-order: 4;
+width: 100%;
+max-width: none;
 }
 
 .description p {
-font-size: 6vw;
-letter-spacing: -1px;
+font-size: clamp(19px, 5.2vw, 28px);
+line-height: 1.4;
 }
 
+.about,
 .services {
 padding: 60px 5%;
 }
 
+.about h2,
 .services h2 {
 margin-bottom: 35px;
 }
@@ -346,12 +412,9 @@ margin-top: 60px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-html {
-scroll-behavior: auto;
-}
-
-.dot {
-animation: none;
+* {
+animation: none !important;
+scroll-behavior: auto !important;
 }
 }
 </style>
@@ -360,16 +423,15 @@ animation: none;
 <body>
 
 <header>
+
 <a href="#" class="logo">a.</a>
 
 <nav>
+<a href="#about">Обо мне</a>
 <a href="#services">Услуги</a>
 <a href="#contacts">Контакты</a>
-<a href="https://t.me/skepssa2"
-target="_blank" rel="noopener">
-Telegram ↗
-</a>
 </nav>
+
 </header>
 
 <main>
@@ -381,37 +443,9 @@ Telegram ↗
 Веб-разработчик
 </div>
 
-<h1>АСКАР</h1>
+<h1 class="reveal">АСКАР</h1>
 
-<canvas id="model" width="800" height="800"
-aria-label="Интерактивная 3D-модель">
-</canvas>
-
-<div class="description">
-<p style="font-size: clamp(20px, 2vw, 36px);
-line-height: 1.3;
-letter-spacing: -0.8px;">
-Привет, я Аскар.<br>
-Учусь, работаю, иногда даже сплю.<br>
-Пишу код и создаю сайты.<br>
-Делаю красиво и со смыслом.
-</p>
-
-<a href="https://t.me/skepssa2"
-target="_blank"
-class="button">
-Написать мне ↗
-</a>
-</div>
-
-<a href="https://t.me/skepssa2"
-target="_blank"
-rel="noopener"
-class="button">
-Обсудить проект
-<span>↗</span>
-</a>
-</div>
+<div id="model"></div>
 
 <div class="hint">
 <button id="pause"
@@ -421,18 +455,53 @@ aria-label="Остановить вращение">
 Потяните, чтобы повернуть
 </div>
 
+<div class="description">
+
+<p>
+Привет, я Аскар.<br>
+Учусь, работаю, иногда даже сплю.<br>
+Пишу код и создаю сайты.<br>
+Делаю красиво и со смыслом.
+</p>
+
+<a href="https://t.me/skepssa2"
+target="_blank"
+rel="noopener"
+class="button">
+Написать мне
+<span>↗</span>
+</a>
+
+</div>
+
+</section>
+
+<section class="about" id="about">
+
+<h2>Обо мне</h2>
+
+<p>
+Мне нравится создавать вещи, которые
+существуют в интернете.
+<span class="blue">Особенно сайты.</span>
+В свободное время изучаю новые технологии,
+экспериментирую с дизайном и пытаюсь
+наладить режим сна.
+С последним пока сложнее всего.
+</p>
+
 </section>
 
 <section class="services" id="services">
 
-<h2>Мои услуги</h2>
+<h2>Что я умею</h2>
 
 <div class="service">
 <span class="number">01</span>
-<h3>Разработка сайтов</h3>
+<h3>Создание сайтов</h3>
 <p>
-Создам сайт-визитку, лендинг или портфолио.
-От структуры страницы до публикации в интернете.
+Создам сайт-визитку, лендинг
+или персональное портфолио с нуля.
 </p>
 </div>
 
@@ -440,17 +509,17 @@ aria-label="Остановить вращение">
 <span class="number">02</span>
 <h3>Написание кода</h3>
 <p>
-Напишу HTML, CSS и JavaScript для вашего сайта.
-Реализую нужные функции и интерактивные элементы.
+Напишу HTML, CSS и JavaScript
+для реализации ваших идей.
 </p>
 </div>
 
 <div class="service">
 <span class="number">03</span>
-<h3>Вёрстка по макету</h3>
+<h3>Вёрстка сайтов</h3>
 <p>
-Перенесу ваш дизайн из Figma в работающий сайт
-с адаптацией под компьютеры и смартфоны.
+Перенесу дизайн из Figma в код
+и адаптирую его под разные устройства.
 </p>
 </div>
 
@@ -458,17 +527,17 @@ aria-label="Остановить вращение">
 <span class="number">04</span>
 <h3>Анимации и 3D</h3>
 <p>
-Добавлю плавные переходы, интерактивные
-3D-объекты и эффекты при прокрутке страницы.
+Добавлю интерактивные объекты,
+плавные переходы и интересные эффекты.
 </p>
 </div>
 
 <div class="service">
 <span class="number">05</span>
-<h3>Доработка сайтов</h3>
+<h3>Исправление ошибок</h3>
 <p>
-Исправлю ошибки в коде, обновлю оформление,
-добавлю новые разделы и функции.
+Помогу разобраться с кодом,
+исправлю ошибки и доработаю ваш сайт.
 </p>
 </div>
 
@@ -478,12 +547,12 @@ aria-label="Остановить вращение">
 
 <footer id="contacts">
 
-<h2>Есть идея проекта?</h2>
+<h2>Давай поработаем?</h2>
 
-<a class="telegram"
-href="https://t.me/skepssa2"
+<a href="https://t.me/skepssa2"
 target="_blank"
-rel="noopener">
+rel="noopener"
+class="telegram">
 @skepssa2 ↗
 </a>
 
@@ -494,267 +563,227 @@ rel="noopener">
 
 </footer>
 
+<!-- Библиотека для 3D-модели -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"></script>
+
 <script>
-const canvas = document.getElementById("model");
-const ctx = canvas.getContext("2d");
-const button = document.getElementById("pause");
 
-const {sin, cos, sqrt, exp, PI} = Math;
+const container = document.getElementById("model");
+const pauseButton = document.getElementById("pause");
 
-const N = canvas.width;
-const frame = ctx.createImageData(N, N);
-const pixels = new Uint32Array(frame.data.buffer);
-const depth = new Float32Array(N * N);
+if (typeof THREE !== "undefined") {
 
-const R = 60;
-const light = new Uint32Array(512 * 512);
+const scene = new THREE.Scene();
 
-const gauss = t => exp(-t * t);
+const camera = new THREE.PerspectiveCamera(
+40,
+1,
+0.1,
+100
+);
 
-// Создание глянцевого синего материала
+camera.position.z = 8.5;
 
-for (let j = 0; j < 512; j++) {
-for (let i = 0; i < 512; i++) {
+const renderer = new THREE.WebGLRenderer({
+alpha: true,
+antialias: true
+});
 
-const x = i / 255.5 - 1;
-const y = j / 255.5 - 1;
-const z = sqrt(Math.max(0, 1 - x*x - y*y));
+renderer.setPixelRatio(
+Math.min(window.devicePixelRatio, 2)
+);
 
-const u = 2*x*z;
-const v = 2*y*z;
-const w = 2*z*z - 1;
+renderer.setSize(
+container.clientWidth,
+container.clientHeight
+);
 
-const a =
-0.43 +
-0.34 * (-y - x*0.4) +
-0.27*z +
-0.32*gauss((z-0.24)*6);
+renderer.setClearColor(0x000000, 0);
 
-const b =
-gauss((v+0.68+0.22*u)*9)*(0.45+0.55*w)
-+ 0.95*gauss((u-0.86)*12)*gauss((v+0.18)*1.6)
-+ 0.6*gauss((v-0.73+0.28*u)*22)*gauss((u+0.42)*2)
-+ 0.55*gauss((z-0.16)*19);
+container.appendChild(renderer.domElement);
 
-const c =
-1.2*gauss((v+0.67+0.22*u)*30)*gauss((u+0.21)*2.8)
-+ 0.82*gauss((u-0.86)*37)*gauss((v+0.25)*4)
-+ 0.5*gauss((z-0.12)*35);
+// Создание формы узла
 
-const byte = t =>
-Math.max(0, Math.min(255, t)) | 0;
+const geometry = new THREE.TorusKnotGeometry(
+1.35,
+0.42,
+400,
+64,
+2,
+3
+);
 
-light[j*512+i] =
-0xff000000
-| byte(4+10*a+60*b+190*c)
-| byte(8+62*a*a+114*b+140*c) << 8
-| byte(111+167*a+95*b) << 16;
-}
-}
+// Глянцевый синий материал
 
-// Положение модели
+const material = new THREE.MeshPhysicalMaterial({
+color: 0x073cff,
+metalness: 0.35,
+roughness: 0.19,
+clearcoat: 1,
+clearcoatRoughness: 0.12
+});
 
-let yaw = -0.32;
-let pitch = 0.32;
+const knot = new THREE.Mesh(
+geometry,
+material
+);
+
+scene.add(knot);
+
+knot.rotation.x = 0.5;
+knot.rotation.y = 0.3;
+knot.rotation.z = 0.4;
+
+// Освещение
+
+const ambientLight =
+new THREE.AmbientLight(0xffffff, 0.85);
+
+scene.add(ambientLight);
+
+const light1 =
+new THREE.DirectionalLight(0xffffff, 2.3);
+
+light1.position.set(5, 6, 5);
+scene.add(light1);
+
+const light2 =
+new THREE.DirectionalLight(0x83baff, 2.5);
+
+light2.position.set(-5, 3, 2);
+scene.add(light2);
+
+const light3 =
+new THREE.DirectionalLight(0xffffff, 2);
+
+light3.position.set(1, -3, -4);
+scene.add(light3);
+
+const light4 =
+new THREE.PointLight(0xffffff, 2);
+
+light4.position.set(-3, 4, 4);
+scene.add(light4);
+
+const light5 =
+new THREE.DirectionalLight(0x547cff, 1.8);
+
+light5.position.set(-4, -4, 2);
+scene.add(light5);
+
+// Управление моделью
 
 let dragging = false;
-let playing = !matchMedia(
+
+let rotating = !window.matchMedia(
 "(prefers-reduced-motion: reduce)"
 ).matches;
 
-let dirty = true;
-let last = 0;
+let previousX = 0;
+let previousY = 0;
 
-// Отрисовка объёмного узла
+container.addEventListener("pointerdown", (e) => {
 
-function draw() {
-
-pixels.fill(0);
-depth.fill(-999);
-
-let X, Y, Z;
-
-for (let k = 0; k <= 420; k++) {
-
-const t = k * PI / 210;
-
-const x = (sin(t) + 2*sin(2*t))*99;
-const y = (cos(t) - 2*cos(2*t))*99;
-const z = -117*sin(3*t);
-
-const h = z*cos(yaw) - x*sin(yaw);
-
-const A = 400 + x*cos(yaw) + z*sin(yaw);
-const B = 385 + y*cos(pitch) - h*sin(pitch);
-const C = y*sin(pitch) + h*cos(pitch);
-
-if (k) {
-
-const dx = A-X;
-const dy = B-Y;
-const dz = C-Z;
-
-const inv = 1/(dx*dx + dy*dy + dz*dz);
-
-const horizontal =
-Math.abs(dx) > Math.abs(dy);
-
-const p = horizontal ? X : Y;
-const q = horizontal ? Y : X;
-
-const dp = horizontal ? dx : dy;
-const dq = horizontal ? dy : dx;
-
-if (Math.abs(dp) < 0.00001) {
-X = A;
-Y = B;
-Z = C;
-continue;
-}
-
-for (
-let j = Math.max(0, Math.ceil(q-R-2));
-j <= Math.min(N-1, q+R+2);
-j++
-) {
-
-const s = j+0.5-q;
-const mid = p-s*dq/dp;
-
-const extent =
-Math.abs(R*dz/dp)
-+ Math.abs(1/inv/dp)
-+ 3;
-
-for (
-let i = Math.max(
-0,
-Math.floor(p-R-3),
-Math.floor(mid-extent)
-);
-i < Math.min(N, p+R+3, mid+extent);
-i++
-) {
-
-const l = i+0.5-p;
-
-if (l*l+s*s > 4356) continue;
-
-const d = l*dp+s*dq;
-const f = (dp*dp+dq*dq)*inv;
-const g = R*R-l*l-s*s+d*d*inv;
-
-const det =
-d*d*dz*dz*inv*inv + f*g;
-
-if (det < 0) continue;
-
-const r =
-(d*dz*inv+sqrt(det))/f;
-
-const m = (d+r*dz)*inv;
-
-if (m < -0.28 || m > 1.28) continue;
-
-const index = horizontal
-? j*N+i
-: i*N+j;
-
-if (Z+r <= depth[index]) continue;
-
-depth[index] = Z+r;
-
-const u =
-(255.5+(l-m*dp)*255.4/R+0.5)|0;
-
-const v =
-(255.5+(s-m*dq)*255.4/R+0.5)|0;
-
-pixels[index] = light[
-horizontal ? v*512+u : u*512+v
-];
-}
-}
-}
-
-X = A;
-Y = B;
-Z = C;
-}
-
-ctx.putImageData(frame, 0, 0);
-}
-
-// Вращение мышью и пальцем
-
-let px, py;
-
-canvas.addEventListener("pointerdown", e => {
 dragging = true;
 
-px = e.clientX;
-py = e.clientY;
+previousX = e.clientX;
+previousY = e.clientY;
 
-canvas.setPointerCapture(e.pointerId);
+container.setPointerCapture(e.pointerId);
 });
 
-canvas.addEventListener("pointermove", e => {
+container.addEventListener("pointermove", (e) => {
 
 if (!dragging) return;
 
-yaw += (e.clientX-px)*0.009;
-pitch -= (e.clientY-py)*0.009;
+const deltaX = e.clientX - previousX;
+const deltaY = e.clientY - previousY;
 
-px = e.clientX;
-py = e.clientY;
+knot.rotation.y += deltaX * 0.01;
+knot.rotation.x += deltaY * 0.01;
 
-dirty = true;
+previousX = e.clientX;
+previousY = e.clientY;
 });
 
-canvas.addEventListener("lostpointercapture", () => {
+container.addEventListener("pointerup", () => {
 dragging = false;
 });
 
-// Кнопка остановки
+container.addEventListener("pointercancel", () => {
+dragging = false;
+});
 
-function updateButton() {
-button.textContent = playing ? "Ⅱ" : "▶";
+container.addEventListener(
+"lostpointercapture",
+() => {
+dragging = false;
+}
+);
 
-button.setAttribute(
+// Пауза
+
+function updatePauseButton() {
+
+pauseButton.textContent = rotating ? "Ⅱ" : "▶";
+
+pauseButton.setAttribute(
 "aria-label",
-playing
+rotating
 ? "Остановить вращение"
 : "Запустить вращение"
 );
 }
 
-button.addEventListener("click", () => {
-playing = !playing;
-updateButton();
+pauseButton.addEventListener("click", () => {
+
+rotating = !rotating;
+updatePauseButton();
 });
 
-updateButton();
+updatePauseButton();
 
 // Автоматическое вращение
 
-function animate(now) {
+const clock = new THREE.Clock();
 
-if (dirty || (playing && !dragging && now-last >= 32)) {
-
-if (playing && !dragging) {
-yaw += Math.min(60, now-last)*0.00031;
-}
-
-draw();
-
-dirty = false;
-last = now;
-}
+function animate() {
 
 requestAnimationFrame(animate);
+
+const delta = Math.min(clock.getDelta(), 0.05);
+
+if (!dragging && rotating) {
+
+knot.rotation.y += delta * 0.35;
+knot.rotation.x += delta * 0.15;
+knot.rotation.z += delta * 0.08;
 }
 
-requestAnimationFrame(animate);
+renderer.render(scene, camera);
+}
+
+animate();
+
+// Изменение размера экрана
+
+window.addEventListener("resize", () => {
+
+const width = container.clientWidth;
+const height = container.clientHeight;
+
+camera.aspect = width / height;
+camera.updateProjectionMatrix();
+
+renderer.setSize(width, height);
+});
+
+} else {
+
+document.querySelector(".hint").style.display = "none";
+
+}
 
 </script>
 
