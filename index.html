@@ -1,646 +1,751 @@
-<!doctype html><html lang="ru"><head><base href="https://722670694-atari-embeds.googleusercontent.com/embeds/e9f004d2045d8d685e0d30ff495060e5/inner-frame-minified.html?jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.ru.ugidtXzoa70.O%2Fd%3D1%2Frs%3DAHpOoo_i-BJ1j_21jC_eCMo7zBFsydVtkg%2Fm%3D__features__" target="_blank">
-      <script>
-        (function() {
-          if (window.__atariInitRender) {
-            window.__atariInitRender(false);
-            return;
-          }
-          var isLiquid = false;
-          var guardsInstalled = false;
-          var LOCAL_DOWNLOAD_URL_RE = /^(?:blob|data):/i;
-          var PROTOCOL_RELATIVE_RE = /^[\/\\]{2}/;
-          var FORBIDDEN_TAG_RE = /^(?:iframe|frame|object|embed)$/i;
-          var XLINK_NS = 'http://www.w3.org/1999/xlink';
-          var origPreventDefault = Event.prototype.preventDefault;
-          var origStopPropagation = Event.prototype.stopPropagation;
-          var origStopImmediatePropagation =
-              Event.prototype.stopImmediatePropagation;
-          var origAddEventListener = EventTarget.prototype.addEventListener;
-          var origRemoveEventListener =
-              EventTarget.prototype.removeEventListener;
-          var origWindowStop = window.stop ? window.stop.bind(window) : null;
-          var origElementRemove = Element.prototype.remove;
-          var origGetAttribute = Element.prototype.getAttribute;
-          var origGetAttributeNS = Element.prototype.getAttributeNS;
-          var origHasAttribute = Element.prototype.hasAttribute;
-          var origHasAttributeNS = Element.prototype.hasAttributeNS;
-          var origSetAttribute = Element.prototype.setAttribute;
-          var origSetAttributeNS = Element.prototype.setAttributeNS;
-          var origSetAttributeNode = Element.prototype.setAttributeNode;
-          var origSetAttributeNodeNS = Element.prototype.setAttributeNodeNS;
-          var origRemoveAttribute = Element.prototype.removeAttribute;
-          var origRemoveAttributeNS = Element.prototype.removeAttributeNS;
-          var origComposedPath = Event.prototype.composedPath;
-          var origCreateElement = Document.prototype.createElement;
-          var origCreateElementNS = Document.prototype.createElementNS;
-          var validatingEvents =
-              typeof WeakSet !== 'undefined' ? new WeakSet() : null;
-          var activeDeferredListeners = null;
-          var inProgrammaticClick = 0;
 
-          function isLinkElement(el) {
-            var tag = el && el.tagName && el.tagName.toLowerCase();
-            return tag === 'a' || tag === 'area';
-          }
+юсдт солана сео креатор <usdtsolanaseokreator@gmail.com>
+17:29 (0 минут назад)
+кому: мне
 
-          function hasLinkHref(link) {
-            return origHasAttribute.call(link, 'href') ||
-                origHasAttributeNS.call(link, XLINK_NS, 'href');
-          }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-          // Returns the href of an HTML or SVG link, which may only have the
-          // legacy xlink:href attribute.
-          function getLinkHref(link) {
-            return origGetAttribute.call(link, 'href') ||
-                origGetAttributeNS.call(link, XLINK_NS, 'href');
-          }
+<title>Аскар — Веб-разработчик</title>
 
-          function removeLinkHref(link) {
-            origRemoveAttribute.call(link, 'href');
-            origRemoveAttributeNS.call(link, XLINK_NS, 'href');
-          }
-
-          // Returns whether the link downloads a file that the app created,
-          // which doesn't send data to other sites.
-          function isLocalDownloadLink(link, href) {
-            return origHasAttribute.call(link, 'download') &&
-                LOCAL_DOWNLOAD_URL_RE.test(href);
-          }
-
-          function isRefreshValue(val) {
-            return String(val || '').trim().toLowerCase() === 'refresh';
-          }
-
-          function purgeMetaRefresh(root) {
-            if (!root || !root.querySelectorAll) return;
-            var metas = root.querySelectorAll('meta[http-equiv]');
-            for (var i = 0; i < metas.length; i++) {
-              if (isRefreshValue(
-                  origGetAttribute.call(metas[i], 'http-equiv'))) {
-                origElementRemove.call(metas[i]);
-              }
-            }
-            var frames = root.querySelectorAll('iframe, frame, object, embed');
-            for (var j = 0; j < frames.length; j++) {
-              origElementRemove.call(frames[j]);
-            }
-          }
-
-          function getParentOrHost(node) {
-            if (!node) return null;
-            if (node.parentElement) return node.parentElement;
-            var parent = node.parentNode;
-            return parent && parent.host ? parent.host : null;
-          }
-
-          function findLinkFromNode(startNode, requireHref) {
-            var el = startNode;
-            while (el && el !== document) {
-              if (isLinkElement(el) && (!requireHref || hasLinkHref(el))) {
-                return el;
-              }
-              el = getParentOrHost(el);
-            }
-            return null;
-          }
-
-          function findLinkFromEvent(e) {
-            if (origComposedPath) {
-              try {
-                var path = origComposedPath.call(e);
-                for (var i = 0; i < path.length; i++) {
-                  var node = path[i];
-                  if (isLinkElement(node) && hasLinkHref(node)) {
-                    return node;
-                  }
-                }
-              } catch (err) {}
-            }
-            return findLinkFromNode(e.target, true);
-          }
-
-          // Keeps the app from opening popups, navigating its frame, and
-          // adding meta refresh tags. document.open() keeps the window, its
-          // prototypes, and the document, so these are installed once per
-          // frame rather than on every render.
-          function installNavigationGuards() {
-            try {
-              Object.defineProperty(window, 'open', {
-                value: function() {
-                  return null;
-                },
-                writable: false,
-                configurable: false
-              });
-            } catch (err) {
-              window.open = function() {
-                return null;
-              };
-            }
-            if (window.navigation && window.navigation.addEventListener) {
-              origAddEventListener.call(
-                  window.navigation, 'navigate', function(e) {
-                    if (!e.cancelable || e.destination.sameDocument) return;
-                    if (e.downloadRequest !== null &&
-                        LOCAL_DOWNLOAD_URL_RE.test(e.destination.url)) {
-                      return;
-                    }
-                    origPreventDefault.call(e);
-                  }, true);
-            }
-            var iframeWinDesc = typeof HTMLIFrameElement !== 'undefined' &&
-                Object.getOwnPropertyDescriptor(
-                    HTMLIFrameElement.prototype, 'contentWindow');
-            if (iframeWinDesc && iframeWinDesc.get) {
-              Object.defineProperty(
-                  HTMLIFrameElement.prototype, 'contentWindow', {
-                    get: function() {
-                      return null;
-                    },
-                    configurable: false,
-                    enumerable: true
-                  });
-            }
-            var iframeDocDesc = typeof HTMLIFrameElement !== 'undefined' &&
-                Object.getOwnPropertyDescriptor(
-                    HTMLIFrameElement.prototype, 'contentDocument');
-            if (iframeDocDesc && iframeDocDesc.get) {
-              Object.defineProperty(
-                  HTMLIFrameElement.prototype, 'contentDocument', {
-                    get: function() {
-                      return null;
-                    },
-                    configurable: false,
-                    enumerable: true
-                  });
-            }
-            Document.prototype.createElement = function(tagName, options) {
-              if (FORBIDDEN_TAG_RE.test(String(tagName || ''))) {
-                return origCreateElement.call(this, 'div', options);
-              }
-              return origCreateElement.apply(this, arguments);
-            };
-            if (origCreateElementNS) {
-              Document.prototype.createElementNS = function(ns, qName, opts) {
-                var local = String(qName || '').split(':').pop();
-                if (FORBIDDEN_TAG_RE.test(local)) {
-                  return origCreateElement.call(this, 'div');
-                }
-                return origCreateElementNS.apply(this, arguments);
-              };
-            }
-            var origClick = HTMLElement.prototype.click;
-            HTMLElement.prototype.click = function() {
-              var link = findLinkFromNode(this, true);
-              if (link) {
-                var clickHref = (getLinkHref(link) || '').trim();
-                if (!clickHref.startsWith('#') &&
-                    !isLocalDownloadLink(link, clickHref)) {
-                  return;
-                }
-              }
-              inProgrammaticClick++;
-              try {
-                return origClick.apply(this, arguments);
-              } finally {
-                inProgrammaticClick--;
-              }
-            };
-            function isMetaRefreshAttr(el, name, value) {
-              return el && el.tagName &&
-                  el.tagName.toLowerCase() === 'meta' &&
-                  String(name || '').trim().toLowerCase() === 'http-equiv' &&
-                  isRefreshValue(value);
-            }
-            function validateIfActiveLink(el) {
-              if (!activeDeferredListeners || !isLinkElement(el) ||
-                  !hasLinkHref(el)) {
-                return;
-              }
-              var curHref = (getLinkHref(el) || '').trim();
-              if (!curHref.startsWith('#')) {
-                handleLiquidExternalLink(
-                    activeDeferredListeners.event, el, curHref,
-                    activeDeferredListeners.programmatic);
-              }
-            }
-            Element.prototype.setAttribute = function(name, value) {
-              if (isMetaRefreshAttr(this, name, value)) {
-                origElementRemove.call(this);
-                return;
-              }
-              var res = origSetAttribute.apply(this, arguments);
-              if (String(name || '').toLowerCase() === 'href') {
-                validateIfActiveLink(this);
-              }
-              return res;
-            };
-            if (origSetAttributeNS) {
-              Element.prototype.setAttributeNS = function(ns, name, value) {
-                var local = String(name || '');
-                if (local.includes(':')) local = local.split(':').pop();
-                if (isMetaRefreshAttr(this, local, value)) {
-                  origElementRemove.call(this);
-                  return;
-                }
-                var res = origSetAttributeNS.apply(this, arguments);
-                if (local.toLowerCase() === 'href') {
-                  validateIfActiveLink(this);
-                }
-                return res;
-              };
-            }
-            if (origSetAttributeNode) {
-              Element.prototype.setAttributeNode = function(attr) {
-                if (attr && isMetaRefreshAttr(this, attr.name, attr.value)) {
-                  origElementRemove.call(this);
-                  return null;
-                }
-                var res = origSetAttributeNode.apply(this, arguments);
-                if (attr && String(attr.name || '').toLowerCase() === 'href') {
-                  validateIfActiveLink(this);
-                }
-                return res;
-              };
-            }
-            if (origSetAttributeNodeNS) {
-              Element.prototype.setAttributeNodeNS = function(attr) {
-                var name = attr && (attr.localName || attr.name);
-                if (attr && isMetaRefreshAttr(this, name, attr.value)) {
-                  origElementRemove.call(this);
-                  return null;
-                }
-                var res = origSetAttributeNodeNS.apply(this, arguments);
-                if (String(name || '').toLowerCase() === 'href') {
-                  validateIfActiveLink(this);
-                }
-                return res;
-              };
-            }
-            function wrapHrefSetter(ctor) {
-              if (!ctor || !ctor.prototype) return;
-              var hrefDesc = Object.getOwnPropertyDescriptor(
-                  ctor.prototype, 'href');
-              if (hrefDesc && hrefDesc.set) {
-                Object.defineProperty(ctor.prototype, 'href', {
-                  get: hrefDesc.get,
-                  set: function(value) {
-                    hrefDesc.set.call(this, value);
-                    validateIfActiveLink(this);
-                  },
-                  configurable: true,
-                  enumerable: true
-                });
-              }
-            }
-            if (typeof HTMLAnchorElement !== 'undefined') {
-              wrapHrefSetter(HTMLAnchorElement);
-            }
-            if (typeof HTMLAreaElement !== 'undefined') {
-              wrapHrefSetter(HTMLAreaElement);
-            }
-            if (typeof HTMLMetaElement !== 'undefined') {
-              var desc = Object.getOwnPropertyDescriptor(
-                  HTMLMetaElement.prototype, 'httpEquiv');
-              if (desc && desc.set) {
-                Object.defineProperty(HTMLMetaElement.prototype, 'httpEquiv', {
-                  get: desc.get,
-                  set: function(value) {
-                    if (isRefreshValue(value)) {
-                      origElementRemove.call(this);
-                      return;
-                    }
-                    desc.set.call(this, value);
-                  },
-                  configurable: true,
-                  enumerable: true
-                });
-              }
-            }
-            Event.prototype.stopPropagation = function() {
-              if (validatingEvents && validatingEvents.has(this)) {
-                return;
-              }
-              return origStopPropagation.apply(this, arguments);
-            };
-            Event.prototype.stopImmediatePropagation = function() {
-              if (validatingEvents && validatingEvents.has(this)) {
-                return;
-              }
-              return origStopImmediatePropagation.apply(this, arguments);
-            };
-            var cancelBubbleDesc = Object.getOwnPropertyDescriptor(
-                Event.prototype, 'cancelBubble');
-            if (cancelBubbleDesc && cancelBubbleDesc.set) {
-              Object.defineProperty(Event.prototype, 'cancelBubble', {
-                get: cancelBubbleDesc.get,
-                set: function(val) {
-                  if (val && validatingEvents && validatingEvents.has(this)) {
-                    return;
-                  }
-                  cancelBubbleDesc.set.call(this, val);
-                },
-                configurable: true,
-                enumerable: true
-              });
-            }
-            function wrapAddEventListener(origFn) {
-              return function(type, listener, options) {
-                var res = origFn.apply(this, arguments);
-                if (activeDeferredListeners &&
-                    type === activeDeferredListeners.type) {
-                  origRemoveEventListener.call(
-                      window, activeDeferredListeners.type,
-                      activeDeferredListeners.fn, false);
-                  origAddEventListener.call(
-                      window, activeDeferredListeners.type,
-                      activeDeferredListeners.fn, false);
-                }
-                return res;
-              };
-            }
-            var origWinAdd = window.addEventListener || origAddEventListener;
-            EventTarget.prototype.addEventListener =
-                wrapAddEventListener(origAddEventListener);
-            if (typeof Window !== 'undefined' && Window.prototype) {
-              try {
-                Window.prototype.addEventListener =
-                    wrapAddEventListener(origWinAdd);
-              } catch (err) {}
-            }
-            try {
-              window.addEventListener = wrapAddEventListener(origWinAdd);
-            } catch (err) {}
-            function observeMutations(target) {
-              if (!target || typeof MutationObserver === 'undefined') return;
-              new MutationObserver(function(mutations) {
-                if (activeDeferredListeners) {
-                  for (var i = 0; i < mutations.length; i++) {
-                    var m = mutations[i];
-                    if (m.type === 'attributes' &&
-                        isLinkElement(m.target) &&
-                        hasLinkHref(m.target)) {
-                      var mHref = (getLinkHref(m.target) || '').trim();
-                      if (!mHref.startsWith('#')) {
-                        handleLiquidExternalLink(
-                            activeDeferredListeners.event, m.target, mHref,
-                            activeDeferredListeners.programmatic);
-                      }
-                    }
-                  }
-                }
-                purgeMetaRefresh(target);
-              }).observe(target, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ['http-equiv', 'href']
-              });
-            }
-            observeMutations(document);
-            if (Element.prototype.attachShadow) {
-              var origAttachShadow = Element.prototype.attachShadow;
-              Element.prototype.attachShadow = function() {
-                var sr = origAttachShadow.apply(this, arguments);
-                observeMutations(sr);
-                return sr;
-              };
-            }
-          }
-
-          // Returns the URL of an absolute or protocol-relative href, or null.
-          function parseAbsoluteUrl(href) {
-            var candidate =
-                PROTOCOL_RELATIVE_RE.test(href) ? 'https:' + href : href;
-            try {
-              return new URL(candidate);
-            } catch (err) {
-              return null;
-            }
-          }
-
-          // Opens the link in a new tab through the Google redirector, which
-          // warns users before they leave for another site.
-          function routeThroughRedirector(link, url) {
-            var redirectUrl = url.href;
-            if (url.origin !== 'https://www.google.com' ||
-                url.pathname !== '/url' ||
-                !url.searchParams.has('q')) {
-              redirectUrl = 'https://www.google.com/url?q=' +
-                  encodeURIComponent(url.href);
-            }
-            origSetAttribute.call(link, 'href', redirectUrl);
-            origRemoveAttributeNS.call(link, XLINK_NS, 'href');
-            origSetAttribute.call(link, 'target', '_blank');
-            origSetAttribute.call(link, 'rel', 'noopener noreferrer');
-          }
-
-          // Lets Liquid App links open web pages only through the redirector,
-          // and blocks links with other protocols, such as javascript:.
-          // Context menu events rewrite or remove the link attribute so that
-          // "Open link in new tab" also goes through the redirector or is
-          // disabled.
-          function handleLiquidExternalLink(e, link, href, programmatic) {
-            if (isLocalDownloadLink(link, href)) return;
-            if (programmatic || inProgrammaticClick > 0) {
-              removeLinkHref(link);
-              origPreventDefault.call(e);
-              origStopPropagation.call(e);
-              return;
-            }
-            var url = parseAbsoluteUrl(href);
-            var protocol = url ? url.protocol : '';
-            if (protocol === 'http:' || protocol === 'https:') {
-              routeThroughRedirector(link, url);
-            } else if (protocol !== 'mailto:' && protocol !== 'tel:') {
-              if (e.type === 'contextmenu') {
-                removeLinkHref(link);
-              } else {
-                origPreventDefault.call(e);
-                origStopPropagation.call(e);
-              }
-            }
-          }
-
-          function validateLiquidLinkAfterBubble(e, anchor, programmatic) {
-            if (validatingEvents) {
-              validatingEvents.add(e);
-            }
-            var state = {
-              type: e.type,
-              fn: onBubble,
-              event: e,
-              programmatic: programmatic
-            };
-            activeDeferredListeners = state;
-            function checkTarget(ev) {
-              var targetLink = anchor || findLinkFromEvent(ev);
-              if (!targetLink || !hasLinkHref(targetLink)) return;
-              var latestHref = (getLinkHref(targetLink) || '').trim();
-              if (!latestHref.startsWith('#')) {
-                handleLiquidExternalLink(
-                    ev, targetLink, latestHref, programmatic);
-              }
-            }
-            Promise.resolve().then(function() {
-              checkTarget(e);
-              if (activeDeferredListeners === state) {
-                activeDeferredListeners = null;
-              }
-            });
-            function onBubble(ev) {
-              origRemoveEventListener.call(window, ev.type, onBubble, false);
-              checkTarget(ev);
-            }
-            origAddEventListener.call(window, e.type, onBubble, false);
-          }
-
-          function handleLinkClick(e) {
-            var programmatic = inProgrammaticClick > 0;
-            // Find the nearest ancestor link (handles nested icons, spans,
-            // svgs, and shadow DOM).
-            var anchor = findLinkFromEvent(e);
-            if (!anchor) {
-              if (isLiquid) {
-                validateLiquidLinkAfterBubble(e, null, programmatic);
-              }
-              return;
-            }
-
-            if (isLiquid) {
-              validateLiquidLinkAfterBubble(e, anchor, programmatic);
-            }
-            var href = (getLinkHref(anchor) || '').trim();
-            if (!href.startsWith('#')) {
-              if (isLiquid) {
-                handleLiquidExternalLink(e, anchor, href, programmatic);
-              }
-              return;
-            }
-            if (e.type === 'contextmenu') return;
-
-            // Prevent default <base target="_blank"> navigation to a new blank tab.
-            origPreventDefault.call(e);
-            if (!isLiquid) {
-              origStopPropagation.call(e);
-            }
-
-            // Handle empty anchor or top anchor.
-            if (href === '#' || href === '#top') {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-              return;
-            }
-
-            // Resolve target element by id, falling back to legacy name attribute.
-            var targetId = href.slice(1);
-            try {
-              targetId = decodeURIComponent(targetId);
-            } catch (err) {}
-
-            var targetEl = document.getElementById(targetId);
-            if (!targetEl) {
-              try {
-                var escaped = window.CSS && CSS.escape ? CSS.escape(targetId) : targetId.replace(/["\\]/g, '\\$&');
-                targetEl = document.querySelector('[name="' + escaped + '"]');
-              } catch (err) {}
-            }
-
-            // Smoothly scroll to the target within the embed and update URL hash history.
-            if (targetEl) {
-              targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              if (window.history && window.history.pushState) {
-                window.history.pushState(null, '', href);
-              }
-            }
-          }
-
-          function initRender(nextIsLiquid) {
-            isLiquid = isLiquid || !!nextIsLiquid;
-            if (isLiquid) {
-              if (!guardsInstalled) {
-                guardsInstalled = true;
-                installNavigationGuards();
-              } else {
-                try {
-                  window.addEventListener =
-                      EventTarget.prototype.addEventListener;
-                } catch (err) {}
-              }
-              // document.open() removes the window's listeners, so this is
-              // added on every render.
-              origAddEventListener.call(window, 'beforeunload', function(e) {
-                origPreventDefault.call(e);
-                if (origWindowStop) {
-                  origWindowStop();
-                }
-              }, true);
-              purgeMetaRefresh(document);
-            }
-            // Listen during capturing phase to preempt <base target="_blank">.
-            origAddEventListener.call(
-                document, 'click', handleLinkClick, true);
-            if (isLiquid) {
-              origAddEventListener.call(
-                  document, 'auxclick', handleLinkClick, true);
-              origAddEventListener.call(
-                  document, 'contextmenu', handleLinkClick, true);
-            }
-          }
-
-          try {
-            Object.defineProperty(window, '__atariInitRender', {
-              value: initRender,
-              writable: false,
-              configurable: false
-            });
-          } catch (err) {
-            window.__atariInitRender = initRender;
-          }
-          initRender(false);
-        })();
-      </script>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Математика на практике</title>
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:#142558;background:#fafaff;font:18px/1.5 Arial,sans-serif;--b:#293edb}header,nav,section,footer{padding:22px max(5%,(100% - 1120px)/2);display:flex;align-items:center;justify-content:space-between;gap:16px}header b{font-size:23px;letter-spacing:-1px}header b:before{content:'∑';background:var(--b);color:white;padding:5px 10px;border-radius:10px;margin-right:10px}button,input{font:inherit;border:1px solid #bbc3df;border-radius:12px;padding:10px 16px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-size:16px}button:hover,nav a:hover,form button{background:var(--b);color:white}form button:hover{background:#162797}main{background-color:#e8edff;background-image:linear-gradient(#4055bc12 1px,transparent 1px),linear-gradient(90deg,#4055bc12 1px,transparent 1px);background-size:32px 32px}main section{padding-block:52px}h1,h2{letter-spacing:-.06em;line-height:1;margin:0}h1{font-size:clamp(40px,6.6vw,88px)}h1 i{font-family:Georgia;color:var(--b);font-weight:400}canvas{width:37%;transform:rotate(-7deg)}nav{position:sticky;top:0;background:#fafaff;border-bottom:1px solid #ccd3ee;overflow:auto;z-index:2;padding-block:12px;gap:6px}a{text-decoration:none;color:var(--b);font-weight:bold;padding:10px 15px;border-radius:30px;font-size:16px}article section{padding-block:58px;align-items:start;border-bottom:1px solid #ccd3ee;gap:6%}article section>div{flex:1}h2{font-size:clamp(34px,4vw,56px)}strong{display:block;color:var(--b);font:italic 30px Georgia}form{width:43%;background:#fff;border:1px solid #d5daf5;padding:26px;border-radius:22px}label{display:block;font-weight:bold;margin-bottom:16px}input{width:48%;min-width:105px}output{display:block;font-size:16px;margin-top:12px}footer{font-size:15px}progress{accent-color:var(--b);width:130px} @media(max-width:750px){section{flex-direction:column}canvas{width:65%;align-self:center}form{width:100%;margin-top:24px;padding:20px}main section{padding-block:32px}header b{font-size:18px}button{padding:10px;font-size:14px}nav{flex-wrap:wrap;justify-content:center;position:static}a{padding:5px 9px}html{scroll-padding-top:0}article section{padding-block:36px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+html {
+scroll-behavior: smooth;
+}
+
+body {
+background: #f8f8f6;
+color: #242529;
+font-family: Arial, Helvetica, sans-serif;
+overflow-x: hidden;
+}
+
+a {
+text-decoration: none;
+color: inherit;
+}
+
+header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 20px 5%;
+border-bottom: 1px solid #dedede;
+}
+
+.logo {
+font-family: Georgia, serif;
+font-size: 45px;
+font-weight: bold;
+font-style: italic;
+letter-spacing: -3px;
+}
+
+nav {
+display: flex;
+gap: 35px;
+font-size: 16px;
+}
+
+nav a {
+transition: 0.3s;
+}
+
+nav a:hover {
+color: #164bff;
+}
+
+/* Главный экран */
+
+.hero {
+position: relative;
+min-height: 90vh;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 5% 5%;
+overflow: hidden;
+}
+
+.status {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 17px;
+}
+
+.dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: #164bff;
+animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+50% {
+opacity: 0.35;
+}
+}
+
+h1 {
+position: absolute;
+top: 43%;
+left: 4%;
+transform: translateY(-50%);
+font-size: 19vw;
+font-weight: 700;
+letter-spacing: -0.085em;
+line-height: 1;
+user-select: none;
+}
+
+#model {
+position: absolute;
+width: min(52vw, 85vh);
+height: auto;
+right: 1%;
+top: 44%;
+transform: translateY(-50%);
+cursor: grab;
+touch-action: none;
+z-index: 2;
+}
+
+#model:active {
+cursor: grabbing;
+}
+
+.description {
+position: relative;
+z-index: 3;
+width: fit-content;
+}
+
+.description p {
+font-size: clamp(26px, 2.8vw, 55px);
+line-height: 1.1;
+letter-spacing: -1.5px;
+margin-bottom: 25px;
+}
+
+.button {
+display: inline-flex;
+align-items: center;
+gap: 30px;
+padding: 17px 26px;
+background: #164bff;
+color: white;
+border-radius: 50px;
+font-size: 17px;
+transition: 0.3s;
+}
+
+.button:hover {
+background: #1036bc;
+transform: translateY(-4px);
+}
+
+.hint {
+position: absolute;
+bottom: 8%;
+right: 5%;
+display: flex;
+align-items: center;
+gap: 12px;
+color: #666;
+font-size: 14px;
+z-index: 4;
+}
+
+#pause {
+width: 38px;
+height: 38px;
+border: 1px solid #bbb;
+background: transparent;
+border-radius: 50%;
+cursor: pointer;
+font-size: 15px;
+}
+
+#pause:hover {
+border-color: #164bff;
+color: #164bff;
+}
+
+/* Услуги */
+
+.services {
+padding: 90px 5%;
+border-top: 1px solid #ddd;
+}
+
+.services h2 {
+font-size: clamp(55px, 8vw, 140px);
+font-weight: 500;
+letter-spacing: -0.065em;
+margin-bottom: 60px;
+}
+
+.service {
+display: grid;
+grid-template-columns: 10% 45% 45%;
+align-items: center;
+padding: 40px 0;
+border-top: 1px solid #d5d5d5;
+transition: 0.35s;
+}
+
+.service:hover {
+padding-left: 15px;
+color: #164bff;
+}
+
+.number {
+color: #164bff;
+font-size: 16px;
+}
+
+.service h3 {
+font-size: clamp(25px, 2.6vw, 50px);
+font-weight: 500;
+letter-spacing: -1px;
+}
+
+.service p {
+font-size: 18px;
+line-height: 1.5;
+color: #666;
+max-width: 500px;
+}
+
+/* Контакты */
+
+footer {
+padding: 100px 5%;
+border-top: 1px solid #ddd;
+}
+
+footer h2 {
+font-size: clamp(45px, 7vw, 120px);
+font-weight: 500;
+letter-spacing: -0.06em;
+margin-bottom: 30px;
+}
+
+.telegram {
+color: #164bff;
+font-size: clamp(32px, 5vw, 85px);
+letter-spacing: -0.05em;
+transition: 0.3s;
+}
+
+.telegram:hover {
+color: #242529;
+}
+
+.bottom {
+display: flex;
+justify-content: space-between;
+margin-top: 90px;
+color: #777;
+font-size: 14px;
+}
+
+/* Телефоны */
+
+@media (max-width: 850px) {
+
+header {
+padding: 15px 5%;
+}
+
+nav {
+gap: 18px;
+font-size: 14px;
+}
+
+.hero {
+min-height: auto;
+padding: 35px 5% 50px;
+}
+
+h1 {
+position: relative;
+transform: none;
+left: -2%;
+top: auto;
+font-size: 27vw;
+margin-top: 45px;
+}
+
+#model {
+position: relative;
+width: min(90vw, 450px);
+top: auto;
+right: auto;
+transform: none;
+margin: -8vw auto 0;
+order: 2;
+}
+
+.hint {
+position: relative;
+bottom: auto;
+right: auto;
+justify-content: center;
+margin: 10px 0 35px;
+font-size: 13px;
+order: 3;
+}
+
+.description {
+order: 4;
+}
+
+.description p {
+font-size: 6vw;
+letter-spacing: -1px;
+}
+
+.services {
+padding: 60px 5%;
+}
+
+.services h2 {
+margin-bottom: 35px;
+}
+
+.service {
+grid-template-columns: 12% 88%;
+padding: 28px 0;
+}
+
+.service p {
+grid-column: 2;
+font-size: 16px;
+margin-top: 12px;
+}
+
+footer {
+padding: 60px 5%;
+}
+
+.bottom {
+margin-top: 60px;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+html {
+scroll-behavior: auto;
+}
+
+.dot {
+animation: none;
+}
+}
 </style>
-</head><body>
-<header><b>Математика</b><button id="save">Скачать HTML</button></header>
-<main><section><div><h1>Математика<br><i>на практике</i></h1><p>Выбери тему, разбери пример и реши задачу.</p><progress max="5" value="0"></progress> <span id="score">Решено 0 из 5</span></div><canvas width="820" height="510" aria-label="Прямоугольный треугольник со сторонами 3, 4 и 5"></canvas></section></main>
-<nav aria-label="Темы"><a href="#fractions">Дроби</a><a href="#percent">Проценты</a><a href="#equations">Уравнения</a><a href="#powers">Степени</a><a href="#area">Геометрия</a></nav>
-<article></article>
-<footer>Аскар · ПО-21<button onclick="window.scrollTo(0,0)">Наверх</button></footer>
+</head>
+
+<body>
+
+<header>
+<a href="#" class="logo">a.</a>
+
+<nav>
+<a href="#services">Услуги</a>
+<a href="#contacts">Контакты</a>
+<a href="https://t.me/skepssa2"
+target="_blank" rel="noopener">
+Telegram ↗
+</a>
+</nav>
+</header>
+
+<main>
+
+<section class="hero">
+
+<div class="status">
+<span class="dot"></span>
+Веб-разработчик
+</div>
+
+<h1>АСКАР</h1>
+
+<canvas id="model" width="800" height="800"
+aria-label="Интерактивная 3D-модель">
+</canvas>
+
+<div class="description">
+<p>
+Создаю сайты с нуля<br>
+и дорабатываю готовые.
+</p>
+
+<a href="https://t.me/skepssa2"
+target="_blank"
+rel="noopener"
+class="button">
+Обсудить проект
+<span>↗</span>
+</a>
+</div>
+
+<div class="hint">
+<button id="pause"
+aria-label="Остановить вращение">
+Ⅱ
+</button>
+Потяните, чтобы повернуть
+</div>
+
+</section>
+
+<section class="services" id="services">
+
+<h2>Мои услуги</h2>
+
+<div class="service">
+<span class="number">01</span>
+<h3>Разработка сайтов</h3>
+<p>
+Создам сайт-визитку, лендинг или портфолио.
+От структуры страницы до публикации в интернете.
+</p>
+</div>
+
+<div class="service">
+<span class="number">02</span>
+<h3>Написание кода</h3>
+<p>
+Напишу HTML, CSS и JavaScript для вашего сайта.
+Реализую нужные функции и интерактивные элементы.
+</p>
+</div>
+
+<div class="service">
+<span class="number">03</span>
+<h3>Вёрстка по макету</h3>
+<p>
+Перенесу ваш дизайн из Figma в работающий сайт
+с адаптацией под компьютеры и смартфоны.
+</p>
+</div>
+
+<div class="service">
+<span class="number">04</span>
+<h3>Анимации и 3D</h3>
+<p>
+Добавлю плавные переходы, интерактивные
+3D-объекты и эффекты при прокрутке страницы.
+</p>
+</div>
+
+<div class="service">
+<span class="number">05</span>
+<h3>Доработка сайтов</h3>
+<p>
+Исправлю ошибки в коде, обновлю оформление,
+добавлю новые разделы и функции.
+</p>
+</div>
+
+</section>
+
+</main>
+
+<footer id="contacts">
+
+<h2>Есть идея проекта?</h2>
+
+<a class="telegram"
+href="https://t.me/skepssa2"
+target="_blank"
+rel="noopener">
+@skepssa2 ↗
+</a>
+
+<div class="bottom">
+<span>© 2026 Аскар</span>
+<a href="#">Наверх ↑</a>
+</div>
+
+</footer>
+
 <script>
-const source='<!doctype html>'+document.documentElement.outerHTML;
-document.querySelector('#save').onclick=()=>{
- const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([source],{type:'text/html;charset=utf-8'}));
- link.download='math.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
-};
-const c=document.querySelector('canvas').getContext('2d');
-c.fillStyle='#ffcb48';c.beginPath();c.moveTo(160,50);c.lineTo(160,440);c.lineTo(680,440);c.closePath();c.fill();
-c.strokeStyle='#253bd5';c.lineWidth=9;c.lineJoin='round';c.stroke();c.strokeRect(160,391,49,49);
-c.fillStyle='#192eab';c.font='italic 64px Georgia';c.fillText('3',94,270);c.fillText('4',390,500);c.fillText('5',450,219);c.font='italic 48px Georgia';c.fillText('a² + b² = c²',207,360);
-const lessons=[
-['Чтобы сложить дроби с одинаковым знаменателем, сложи числители. Знаменатель оставь прежним.','2/7 + 3/7 = 5/7','Какое число пропущено в равенстве 3/8 + 4/8 = ?/8?',7,'Сложи 3 и 4.','Получается 7/8.'],
-['Один процент — это одна сотая часть числа. Чтобы найти 15% от 200, раздели 200 на 100 и умножь на 15.','200 ÷ 100 × 15 = 30','Сколько составляют 20% от 350?',70,'Найди 10% от 350 и удвой результат.','350 ÷ 100 × 20 = 70.'],
-['Чтобы решить уравнение 2x + 4 = 14, вычти 4 из обеих частей. Получится 2x = 10. Теперь раздели обе части на 2.','x = 10 ÷ 2 = 5','Найди x, если 3x + 6 = 27.',7,'Вычти 6 из 27 и раздели результат на 3.','Проверка: 3 × 7 + 6 = 27.'],
-['Показатель степени говорит, сколько раз нужно взять основание в качестве множителя. Например, в записи 3⁴ четыре множителя, каждый равен трём.','3⁴ = 3 × 3 × 3 × 3 = 81','Чему равно 2⁵?',32,'Перемножь пять двоек.','2 × 2 × 2 × 2 × 2 = 32.'],
-['Два катета прямоугольного треугольника образуют прямой угол. Чтобы найти площадь, умножь их длины и раздели произведение пополам. Для катетов 3 и 4 см получим','S = 3 × 4 ÷ 2 = 6 см²','Катеты равны 6 и 8 см. Чему равна площадь в см²?',24,'Сначала найди площадь прямоугольника 6 × 8.','6 × 8 ÷ 2 = 24 см².']
+const canvas = document.getElementById("model");
+const ctx = canvas.getContext("2d");
+const button = document.getElementById("pause");
+
+const {sin, cos, sqrt, exp, PI} = Math;
+
+const N = canvas.width;
+const frame = ctx.createImageData(N, N);
+const pixels = new Uint32Array(frame.data.buffer);
+const depth = new Float32Array(N * N);
+
+const R = 60;
+const light = new Uint32Array(512 * 512);
+
+const gauss = t => exp(-t * t);
+
+// Создание глянцевого синего материала
+
+for (let j = 0; j < 512; j++) {
+for (let i = 0; i < 512; i++) {
+
+const x = i / 255.5 - 1;
+const y = j / 255.5 - 1;
+const z = sqrt(Math.max(0, 1 - x*x - y*y));
+
+const u = 2*x*z;
+const v = 2*y*z;
+const w = 2*z*z - 1;
+
+const a =
+0.43 +
+0.34 * (-y - x*0.4) +
+0.27*z +
+0.32*gauss((z-0.24)*6);
+
+const b =
+gauss((v+0.68+0.22*u)*9)*(0.45+0.55*w)
++ 0.95*gauss((u-0.86)*12)*gauss((v+0.18)*1.6)
++ 0.6*gauss((v-0.73+0.28*u)*22)*gauss((u+0.42)*2)
++ 0.55*gauss((z-0.16)*19);
+
+const c =
+1.2*gauss((v+0.67+0.22*u)*30)*gauss((u+0.21)*2.8)
++ 0.82*gauss((u-0.86)*37)*gauss((v+0.25)*4)
++ 0.5*gauss((z-0.12)*35);
+
+const byte = t =>
+Math.max(0, Math.min(255, t)) | 0;
+
+light[j*512+i] =
+0xff000000
+| byte(4+10*a+60*b+190*c)
+| byte(8+62*a*a+114*b+140*c) << 8
+| byte(111+167*a+95*b) << 16;
+}
+}
+
+// Положение модели
+
+let yaw = -0.32;
+let pitch = 0.32;
+
+let dragging = false;
+let playing = !matchMedia(
+"(prefers-reduced-motion: reduce)"
+).matches;
+
+let dirty = true;
+let last = 0;
+
+// Отрисовка объёмного узла
+
+function draw() {
+
+pixels.fill(0);
+depth.fill(-999);
+
+let X, Y, Z;
+
+for (let k = 0; k <= 420; k++) {
+
+const t = k * PI / 210;
+
+const x = (sin(t) + 2*sin(2*t))*99;
+const y = (cos(t) - 2*cos(2*t))*99;
+const z = -117*sin(3*t);
+
+const h = z*cos(yaw) - x*sin(yaw);
+
+const A = 400 + x*cos(yaw) + z*sin(yaw);
+const B = 385 + y*cos(pitch) - h*sin(pitch);
+const C = y*sin(pitch) + h*cos(pitch);
+
+if (k) {
+
+const dx = A-X;
+const dy = B-Y;
+const dz = C-Z;
+
+const inv = 1/(dx*dx + dy*dy + dz*dz);
+
+const horizontal =
+Math.abs(dx) > Math.abs(dy);
+
+const p = horizontal ? X : Y;
+const q = horizontal ? Y : X;
+
+const dp = horizontal ? dx : dy;
+const dq = horizontal ? dy : dx;
+
+if (Math.abs(dp) < 0.00001) {
+X = A;
+Y = B;
+Z = C;
+continue;
+}
+
+for (
+let j = Math.max(0, Math.ceil(q-R-2));
+j <= Math.min(N-1, q+R+2);
+j++
+) {
+
+const s = j+0.5-q;
+const mid = p-s*dq/dp;
+
+const extent =
+Math.abs(R*dz/dp)
++ Math.abs(1/inv/dp)
++ 3;
+
+for (
+let i = Math.max(
+0,
+Math.floor(p-R-3),
+Math.floor(mid-extent)
+);
+i < Math.min(N, p+R+3, mid+extent);
+i++
+) {
+
+const l = i+0.5-p;
+
+if (l*l+s*s > 4356) continue;
+
+const d = l*dp+s*dq;
+const f = (dp*dp+dq*dq)*inv;
+const g = R*R-l*l-s*s+d*d*inv;
+
+const det =
+d*d*dz*dz*inv*inv + f*g;
+
+if (det < 0) continue;
+
+const r =
+(d*dz*inv+sqrt(det))/f;
+
+const m = (d+r*dz)*inv;
+
+if (m < -0.28 || m > 1.28) continue;
+
+const index = horizontal
+? j*N+i
+: i*N+j;
+
+if (Z+r <= depth[index]) continue;
+
+depth[index] = Z+r;
+
+const u =
+(255.5+(l-m*dp)*255.4/R+0.5)|0;
+
+const v =
+(255.5+(s-m*dq)*255.4/R+0.5)|0;
+
+pixels[index] = light[
+horizontal ? v*512+u : u*512+v
 ];
-const solved=new Set();
-document.querySelectorAll('nav a').forEach((a,i)=>{
- const [rule,example,q,answer,hint,why]=lessons[i];
- const s=document.createElement('section');s.id=a.hash.slice(1);
- s.innerHTML='<div><h2>'+a.textContent+'</h2><p>'+rule+'</p><strong>'+example+'</strong></div><form><label for="q'+i+'">'+q+'</label><input id="q'+i+'" inputmode="numeric" placeholder="Ответ" required> <button>Проверить</button><output aria-live="polite"></output></form>';
- document.querySelector('article').append(s);
- const f=s.querySelector('form'),out=f.querySelector('output'),input=f.querySelector('input');
- f.onsubmit=e=>{
- e.preventDefault();
- const correct=Number(input.value.trim().replace(',','.'))===answer;
- out.style.color=correct?'#116341':'#9b410a';
- out.textContent=correct?'Верно! '+why:'Попробуй ещё раз. '+hint;
- if(correct){solved.add(i);input.readOnly=true;f.querySelector('button').disabled=true;f.querySelector('button').textContent='Решено';document.querySelector('progress').value=solved.size;document.querySelector('#score').textContent=solved.size===5?'Все 5 задач решены!':'Решено '+solved.size+' из 5'}
- }
+}
+}
+}
+
+X = A;
+Y = B;
+Z = C;
+}
+
+ctx.putImageData(frame, 0, 0);
+}
+
+// Вращение мышью и пальцем
+
+let px, py;
+
+canvas.addEventListener("pointerdown", e => {
+dragging = true;
+
+px = e.clientX;
+py = e.clientY;
+
+canvas.setPointerCapture(e.pointerId);
 });
-</script></body></html>
+
+canvas.addEventListener("pointermove", e => {
+
+if (!dragging) return;
+
+yaw += (e.clientX-px)*0.009;
+pitch -= (e.clientY-py)*0.009;
+
+px = e.clientX;
+py = e.clientY;
+
+dirty = true;
+});
+
+canvas.addEventListener("lostpointercapture", () => {
+dragging = false;
+});
+
+// Кнопка остановки
+
+function updateButton() {
+button.textContent = playing ? "Ⅱ" : "▶";
+
+button.setAttribute(
+"aria-label",
+playing
+? "Остановить вращение"
+: "Запустить вращение"
+);
+}
+
+button.addEventListener("click", () => {
+playing = !playing;
+updateButton();
+});
+
+updateButton();
+
+// Автоматическое вращение
+
+function animate(now) {
+
+if (dirty || (playing && !dragging && now-last >= 32)) {
+
+if (playing && !dragging) {
+yaw += Math.min(60, now-last)*0.00031;
+}
+
+draw();
+
+dirty = false;
+last = now;
+}
+
+requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
